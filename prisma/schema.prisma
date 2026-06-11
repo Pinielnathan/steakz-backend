@@ -1,0 +1,104 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  PUBLIC
+  HQ_MANAGER
+  BRANCH_MANAGER
+  ADMIN
+  CASHIER_CUSTOMER
+  WAITER
+}
+
+model Branch {
+  id        Int        @id @default(autoincrement())
+  title     String
+  city      String
+  users     User[]
+  expenses  Expense[]
+  orders    Order[]
+  menuItems MenuItem[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model User {
+  id        String    @id @default(uuid())
+  email     String    @unique
+  password  String
+  role      Role      @default(CASHIER_CUSTOMER)
+  branchId  Int?
+  branch    Branch?   @relation(fields: [branchId], references: [id])
+  expenses  Expense[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Expense {
+  id          Int      @id @default(autoincrement())
+  amount      Decimal
+  description String
+  status      String   @default("PENDING") // e.g., PENDING, APPROVED, REJECTED
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  branchId    Int
+  branch      Branch   @relation(fields: [branchId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Order {
+  id          String      @id @default(uuid())
+  orderNumber Int         @unique @default(autoincrement())
+  totalValue  Decimal
+  status      String      @default("PENDING") // PENDING, PAID, COMPLETED, CANCELLED
+  branchId    Int
+  branch      Branch      @relation(fields: [branchId], references: [id])
+  items       OrderItem[]
+  payment     Payment?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model Payment {
+  id        String   @id @default(uuid())
+  orderId   String   @unique
+  order     Order    @relation(fields: [orderId], references: [id])
+  amount    Decimal
+  method    String   @default("CASH") // CASH, CARD
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model OrderItem {
+  id        String   @id @default(uuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id])
+  name      String
+  price     Decimal
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model MenuItem {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  price       Decimal
+  category    String   @default("Main")
+  available   Boolean  @default(true)
+  branchId    Int
+  branch      Branch   @relation(fields: [branchId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
