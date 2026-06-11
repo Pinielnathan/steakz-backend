@@ -2,7 +2,7 @@
 # Run: .\backend\scripts\seed-api.ps1
 # Requires: backend server running on http://localhost:5000
 
-$BASE_URL = "http://localhost:5000/api"
+$BASE_URL = "https://steakz-backend-production-bd46.up.railway.app/api"
 
 function Write-Status([string]$sym, [string]$msg) {
     Write-Host "  [$sym] $msg"
@@ -92,8 +92,11 @@ try {
     Write-Status "!" "Could not fetch users: $err - proceeding anyway"
 }
 
-$londonId = $branchIdMap["Steakz London"]
-$bathId   = $branchIdMap["Steakz Bath"]
+$londonId    = $branchIdMap["Steakz London"]
+$bathId      = $branchIdMap["Steakz Bath"]
+$bristolId   = $branchIdMap["Steakz Bristol"]
+$manchesterId = $branchIdMap["Steakz Manchester"]
+$liverpoolId = $branchIdMap["Steakz Liverpool"]
 
 $desiredUsers = @(
     # HQ
@@ -103,7 +106,13 @@ $desiredUsers = @(
     @{ email = "waiter2@steakz.com";  password = "w222"; role = "WAITER";           branchId = $bathId   },
     # Cashiers
     @{ email = "cashier1@steakz.com"; password = "c111"; role = "CASHIER_CUSTOMER"; branchId = $londonId },
-    @{ email = "cashier2@steakz.com"; password = "c222"; role = "CASHIER_CUSTOMER"; branchId = $bathId   }
+    @{ email = "cashier2@steakz.com"; password = "c222"; role = "CASHIER_CUSTOMER"; branchId = $bathId   },
+    # Branch Managers
+    @{ email = "bm1@steakz.com"; password = "bm111"; role = "BRANCH_MANAGER"; branchId = $londonId },
+    @{ email = "bm2@steakz.com"; password = "bm222"; role = "BRANCH_MANAGER"; branchId = $bathId   },
+    @{ email = "bm3@steakz.com"; password = "bm333"; role = "BRANCH_MANAGER"; branchId = $bristolId },
+    @{ email = "bm4@steakz.com"; password = "bm444"; role = "BRANCH_MANAGER"; branchId = $manchesterId },
+    @{ email = "bm5@steakz.com"; password = "bm555"; role = "BRANCH_MANAGER"; branchId = $liverpoolId }
 )
 
 foreach ($user in $desiredUsers) {
